@@ -8,7 +8,6 @@ services:
 
   db:
     image: mysql:8.4
-    container_name: microfinance-db
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-1234}      # default password is 1234
@@ -27,7 +26,6 @@ services:
 
   app:
     build: .
-    container_name: microfinance-app
     restart: unless-stopped
     depends_on:
       db:
