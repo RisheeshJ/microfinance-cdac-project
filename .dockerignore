@@ -1,0 +1,7 @@
+# files Docker should NOT copy into the build
+target/
+.idea/
+*.iml
+.git/
+.gitignore
+*.log
