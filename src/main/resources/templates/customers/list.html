@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Customers')}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+<div class="container">
+    <h1>Customers</h1>
+
+    <div class="alert success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+    <div class="toolbar">
+        <form th:action="@{/customers}" method="get" class="search">
+            <!-- list="nameSuggestions" connects the box to the suggestion list filled by customer-search.js -->
+            <input type="text" id="keyword" name="keyword" list="nameSuggestions" autocomplete="off"
+                   th:value="${keyword}" placeholder="Search by name or phone">
+            <datalist id="nameSuggestions"></datalist>
+            <button class="btn" type="submit">Search</button>
+            <a class="btn secondary" th:href="@{/customers}">Clear</a>
+        </form>
+        <a class="btn" th:href="@{/customers/new}">+ Add Customer</a>
+    </div>
+
+    <table>
+        <thead>
+        <tr><th>ID</th><th>Name</th><th>Phone</th><th>Email</th><th>ID Number</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+        <!-- th:each repeats this row once for every customer -->
+        <tr th:each="c : ${customers}">
+            <td th:text="${c.id}"></td>
+            <td><a th:href="@{/customers/{id}(id=${c.id})}" th:text="${c.fullName}"></a></td>
+            <td th:text="${c.phone}"></td>
+            <td th:text="${c.email} ?: '-'"></td>
+            <td th:text="${c.idNumber} ?: '-'"></td>
+            <td class="actions">
+                <a class="btn small" th:href="@{/customers/{id}/edit(id=${c.id})}">Edit</a>
+                <form th:action="@{/customers/{id}/delete(id=${c.id})}" method="post" class="inline"
+                      onsubmit="return confirm('Delete this customer?');">
+                    <button class="btn small danger" type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(customers)}"><td colspan="6" class="empty">No customers found.</td></tr>
+        </tbody>
+    </table>
+</div>
+<script th:src="@{/js/customer-search.js(v=1)}"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- Shared <head> for every page. The "?v=6" makes the browser reload the stylesheet
+     after we change it (change the number whenever style.css is edited). -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | Microfinance Manager'">Microfinance Manager</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=7)}">
+</head>
+<body></body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Loan Details')}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+<div class="container">
+    <h1>Loan #<span th:text="${loan.id}"></span></h1>
+
+    <div class="alert success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+    <div class="card">
+        <table class="details">
+            <tr><th>Customer</th>
+                <td><a th:href="@{/customers/{id}(id=${loan.customer.id})}" th:text="${loan.customer.fullName}"></a></td></tr>
+            <tr><th>Loan Amount</th><td>&#8377; <span th:text="${#numbers.formatDecimal(loan.principal, 1, 'COMMA', 2, 'POINT')}"></span></td></tr>
+            <tr><th>Interest</th>
+                <td><span th:text="${loan.annualInterestRate}"></span>% per year, <span th:text="${loan.interestType.label}"></span></td></tr>
+            <tr><th>Term</th><td><span th:text="${loan.termMonths}"></span> months</td></tr>
+            <tr><th>Disbursed On</th><td th:text="${#temporals.format(loan.disbursementDate, 'dd MMM yyyy')}"></td></tr>
+            <tr><th>Status</th><td><span class="badge" th:classappend="${loan.status.name()}" th:text="${loan.status}"></span></td></tr>
+        </table>
+    </div>
+
+    <div class="summary">
+        <div class="stat"><span class="label">Monthly EMI</span>
+            <span class="value">&#8377; <span th:text="${#numbers.formatDecimal(loan.monthlyEmi, 1, 'COMMA', 2, 'POINT')}"></span></span></div>
+        <div class="stat"><span class="label">Total Interest</span>
+            <span class="value">&#8377; <span th:text="${#numbers.formatDecimal(loan.totalInterest, 1, 'COMMA', 2, 'POINT')}"></span></span></div>
+        <div class="stat"><span class="label">Total Payable</span>
+            <span class="value">&#8377; <span th:text="${#numbers.formatDecimal(loan.totalPayable, 1, 'COMMA', 2, 'POINT')}"></span></span></div>
+    </div>
+    <div class="summary">
+        <div class="stat"><span class="label">Total Paid</span>
+            <span class="value">&#8377; <span th:text="${#numbers.formatDecimal(loan.totalPaid, 1, 'COMMA', 2, 'POINT')}"></span></span></div>
+        <div class="stat danger"><span class="label">Late Penalty</span>
+            <span class="value">&#8377; <span th:text="${#numbers.formatDecimal(loan.totalPenalty, 1, 'COMMA', 2, 'POINT')}"></span></span></div>
+        <div class="stat"><span class="label">Outstanding</span>
+            <span class="value">&#8377; <span th:text="${#numbers.formatDecimal(loan.totalOutstanding, 1, 'COMMA', 2, 'POINT')}"></span></span></div>
+    </div>
+
+    <h2>Repayment Schedule</h2>
+    <table>
+        <thead>
+        <tr><th>#</th><th>Due Date</th><th>Principal</th><th>Interest</th><th>Penalty</th>
+            <th>Total Owed</th><th>Paid</th><th>Outstanding</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="i : ${loan.installments}">
+            <td th:text="${i.installmentNumber}"></td>
+            <td th:text="${#temporals.format(i.dueDate, 'dd MMM yyyy')}"></td>
+            <td th:text="${#numbers.formatDecimal(i.principalDue, 1, 'COMMA', 2, 'POINT')}"></td>
+            <td th:text="${#numbers.formatDecimal(i.interestDue, 1, 'COMMA', 2, 'POINT')}"></td>
+            <td th:text="${#numbers.formatDecimal(i.penaltyAmount, 1, 'COMMA', 2, 'POINT')}"></td>
+            <td th:text="${#numbers.formatDecimal(i.amountOwed, 1, 'COMMA', 2, 'POINT')}"></td>
+            <td th:text="${#numbers.formatDecimal(i.amountPaid, 1, 'COMMA', 2, 'POINT')}"></td>
+            <td th:text="${#numbers.formatDecimal(i.outstanding, 1, 'COMMA', 2, 'POINT')}"></td>
+            <td><span class="badge" th:classappend="${i.status.name()}" th:text="${i.status}"></span></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Payment form: only while the loan is still active -->
+    <div th:if="${loan.status.name() == 'ACTIVE'}">
+        <h2>Record Payment</h2>
+        <form th:action="@{/loans/{id}/payments(id=${loan.id})}" th:object="${paymentForm}" method="post" class="card form">
+            <label>Amount (&#8377;) *</label>
+            <input type="number" th:field="*{amount}" min="0.01" step="0.01" onwheel="this.blur()" required>
+            <p class="hint">A partial amount is fine. It is applied to the oldest unpaid instalment first.</p>
+
+            <label>Payment Date *</label>
+            <input type="date" th:field="*{paymentDate}" required>
+
+            <label>Mode *</label>
+            <select th:field="*{mode}" required>
+                <option th:each="m : ${paymentModes}" th:value="${m}" th:text="${m}"></option>
+            </select>
+
+            <label>Remarks</label>
+            <input type="text" th:field="*{remarks}" maxlength="255">
+
+            <div class="form-buttons">
+                <button class="btn" type="submit">Record Payment</button>
+            </div>
+        </form>
+    </div>
+
+    <h2>Payment History</h2>
+    <table>
+        <thead><tr><th>Date</th><th>Amount (&#8377;)</th><th>Mode</th><th>Remarks</th></tr></thead>
+        <tbody>
+        <tr th:each="p : ${payments}">
+            <td th:text="${#temporals.format(p.paymentDate, 'dd MMM yyyy')}"></td>
+            <td th:text="${#numbers.formatDecimal(p.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+            <td th:text="${p.mode}"></td>
+            <td th:text="${p.remarks} ?: '-'"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(payments)}"><td colspan="4" class="empty">No payments yet.</td></tr>
+        </tbody>
+    </table>
+
+    <p style="margin-top:16px"><a class="btn secondary" th:href="@{/loans}">Back to Loans</a></p>
+</div>
+</body>
+</html>

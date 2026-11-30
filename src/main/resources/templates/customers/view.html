@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Customer')}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+<div class="container">
+    <h1 th:text="${customer.fullName}">Customer</h1>
+
+    <div class="card">
+        <table class="details">
+            <tr><th>Customer ID</th><td th:text="${customer.id}"></td></tr>
+            <tr><th>Phone</th><td th:text="${customer.phone}"></td></tr>
+            <tr><th>Email</th><td th:text="${customer.email} ?: '-'"></td></tr>
+            <tr><th>Address</th><td th:text="${customer.address} ?: '-'"></td></tr>
+            <tr><th>ID Number</th><td th:text="${customer.idNumber} ?: '-'"></td></tr>
+            <tr><th>Date of Birth</th>
+                <td th:text="${customer.dateOfBirth != null} ? ${#temporals.format(customer.dateOfBirth, 'dd MMM yyyy')} : '-'"></td></tr>
+            <tr><th>Registered On</th>
+                <td th:text="${#temporals.format(customer.createdAt, 'dd MMM yyyy, HH:mm')}"></td></tr>
+        </table>
+    </div>
+
+    <h2>Loans</h2>
+    <table th:if="${!#lists.isEmpty(loans)}">
+        <thead>
+        <tr><th>Loan ID</th><th>Amount (&#8377;)</th><th>Rate</th><th>Term</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="l : ${loans}">
+            <td th:text="${l.id}"></td>
+            <td th:text="${#numbers.formatDecimal(l.principal, 1, 'COMMA', 2, 'POINT')}"></td>
+            <td th:text="${l.annualInterestRate} + '%'"></td>
+            <td th:text="${l.termMonths} + ' months'"></td>
+            <td><span class="badge" th:classappend="${l.status.name()}" th:text="${l.status}"></span></td>
+            <td><a class="btn small" th:href="@{/loans/{id}(id=${l.id})}">View</a></td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${#lists.isEmpty(loans)}">This customer has no loans yet.</p>
+
+    <p>
+        <a class="btn" th:href="@{/loans/new(customerId=${customer.id})}">+ New Loan</a>
+        <a class="btn" th:href="@{/customers/{id}/edit(id=${customer.id})}">Edit Customer</a>
+        <a class="btn secondary" th:href="@{/customers}">Back to list</a>
+    </p>
+</div>
+</body>
+</html>

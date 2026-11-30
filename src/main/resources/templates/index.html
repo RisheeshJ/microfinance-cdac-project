@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+<div class="container">
+    <h1>Dashboard</h1>
+
+    <div class="alert success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+    <div class="summary">
+        <div class="stat"><span class="label">Customers</span>
+            <span class="value" th:text="${stats.totalCustomers}">0</span></div>
+        <div class="stat"><span class="label">Active Loans</span>
+            <span class="value" th:text="${stats.activeLoans}">0</span></div>
+        <div class="stat"><span class="label">Closed Loans</span>
+            <span class="value" th:text="${stats.closedLoans}">0</span></div>
+    </div>
+
+    <div class="summary">
+        <div class="stat"><span class="label">Total Disbursed</span>
+            <span class="value">&#8377; <span th:text="${#numbers.formatDecimal(stats.totalDisbursed, 1, 'COMMA', 2, 'POINT')}"></span></span></div>
+        <div class="stat"><span class="label">Total Collected</span>
+            <span class="value">&#8377; <span th:text="${#numbers.formatDecimal(stats.totalCollected, 1, 'COMMA', 2, 'POINT')}"></span></span></div>
+        <div class="stat"><span class="label">Outstanding (with penalties)</span>
+            <span class="value">&#8377; <span th:text="${#numbers.formatDecimal(stats.totalOutstanding, 1, 'COMMA', 2, 'POINT')}"></span></span></div>
+    </div>
+
+    <div class="summary">
+        <div class="stat danger"><span class="label">Overdue Amount</span>
+            <span class="value">&#8377; <span th:text="${#numbers.formatDecimal(stats.overdueAmount, 1, 'COMMA', 2, 'POINT')}"></span></span></div>
+        <div class="stat danger"><span class="label">Overdue Instalments</span>
+            <span class="value" th:text="${stats.overdueInstallments}">0</span></div>
+        <div class="stat danger"><span class="label">Loans With Overdue</span>
+            <span class="value" th:text="${stats.overdueLoans}">0</span></div>
+    </div>
+
+    <h2>Top Overdue Loans</h2>
+    <table>
+        <thead>
+        <tr><th>Loan</th><th>Customer</th><th>Overdue Instalments</th><th>Overdue Amount (&#8377;)</th><th>Max Days Late</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="r : ${stats.topOverdue}">
+            <td th:text="'#' + ${r.loanId}"></td>
+            <td><a th:href="@{/customers/{id}(id=${r.customerId})}" th:text="${r.customerName}"></a></td>
+            <td th:text="${r.overdueInstallments}"></td>
+            <td th:text="${#numbers.formatDecimal(r.overdueAmount, 1, 'COMMA', 2, 'POINT')}"></td>
+            <td th:text="${r.maxDaysLate}"></td>
+            <td><a class="btn small" th:href="@{/loans/{id}(id=${r.loanId})}">View</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(stats.topOverdue)}"><td colspan="6" class="empty">No overdue loans.</td></tr>
+        </tbody>
+    </table>
+
+    <h2>Collections per Month</h2>
+    <div class="card">
+        <div class="bar-row" th:each="b : ${stats.monthlyCollections}">
+            <span class="bar-label" th:text="${b.label}"></span>
+            <div class="bar-track"><div class="bar-fill" th:style="'width:' + ${b.percent} + '%'"></div></div>
+            <span class="bar-amount">&#8377; <span th:text="${#numbers.formatDecimal(b.amount, 1, 'COMMA', 2, 'POINT')}"></span></span>
+        </div>
+        <p th:if="${#lists.isEmpty(stats.monthlyCollections)}" class="empty">No payments recorded yet.</p>
+    </div>
+
+    <form th:action="@{/demo/load}" method="post" class="demo">
+        <button class="btn secondary" type="submit">Load demo data</button>
+        <span class="hint">Adds 5 sample customers with loans and payments, so the dashboard and reports have something to show.</span>
+    </form>
+</div>
+</body>
+</html>

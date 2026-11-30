@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- The top menu bar. Every page pulls this in so we write it only once. -->
+<nav th:fragment="nav" class="navbar">
+    <span class="brand">Microfinance Manager</span>
+    <a th:href="@{/}">Dashboard</a>
+    <a th:href="@{/customers}">Customers</a>
+    <a th:href="@{/loans}">Loans</a>
+    <a th:href="@{/reports/overdue}">Overdue Report</a>
+    <a th:href="@{/reports/collections}">Collections Report</a>
+</nav>
+</body>
+</html>

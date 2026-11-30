@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Loans')}"></head>
+<body>
+<div th:replace="~{fragments/nav :: nav}"></div>
+<div class="container">
+    <h1>Loans</h1>
+
+    <div class="alert success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+    <div class="toolbar">
+        <span></span>
+        <a class="btn" th:href="@{/loans/new}">+ New Loan</a>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Loan ID</th><th>Customer</th><th>Amount (&#8377;)</th><th>Rate</th>
+            <th>Term</th><th>Interest Type</th><th>Disbursed</th><th>Status</th><th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="l : ${loans}">
+            <td th:text="${l.id}"></td>
+            <td th:text="${l.customer.fullName}"></td>
+            <td th:text="${#numbers.formatDecimal(l.principal, 1, 'COMMA', 2, 'POINT')}"></td>
+            <td th:text="${l.annualInterestRate} + '%'"></td>
+            <td th:text="${l.termMonths} + ' months'"></td>
+            <td th:text="${l.interestType.label}"></td>
+            <td th:text="${#temporals.format(l.disbursementDate, 'dd MMM yyyy')}"></td>
+            <td><span class="badge" th:classappend="${l.status.name()}" th:text="${l.status}"></span></td>
+            <td><a class="btn small" th:href="@{/loans/{id}(id=${l.id})}">View</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(loans)}"><td colspan="9" class="empty">No loans yet.</td></tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
